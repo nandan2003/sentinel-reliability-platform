@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: sentinel-agent
+  namespace: sre-tools
+spec:
+  selector:
+    matchLabels:
+      app: sentinel-agent
+  template:
+    metadata:
+      labels:
+        app: sentinel-agent
+    spec:
+      containers:
+      - name: agent
+        image: your-dockerhub-username/sentinel-agent:latest
+        volumeMounts:
+        - name: dockersock
+          mountPath: /var/run/docker.sock
+        env:
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: sentinel-secrets
+              key: azure-api-key
+      volumes:
+      - name: dockersock
+        hostPath:
+          path: /var/run/docker.sock

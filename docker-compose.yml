@@ -1,0 +1,24 @@
+services:
+  # The Sentinel Agent
+  sentinel-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.sentinel
+    volumes:
+      # CRITICAL: Mount the host's Docker socket so the Agent can control other containers
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mount the code for live editing (Optional)
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - target-service
+
+  # The App that breaks
+  target-service:
+    build:
+      context: ./target_service
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5000"
+    container_name: sentinel-target-service

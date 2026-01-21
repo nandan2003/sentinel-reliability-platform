@@ -1,0 +1,11 @@
+langchain
+langchain-openai
+langchain_community
+langgraph
+docker
+chromadb
+pydantic
+python-dotenv
+requests
+sentence-transformers
+termcolor
