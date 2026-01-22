@@ -10,7 +10,7 @@ class TestSentinelPlatform(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """Runs once before all tests: Deploys the container."""
-        print("\n🐳 SETUP: Deploying Target Service...")
+        print("\nSETUP: Deploying Target Service...")
         subprocess.run(["docker", "build", "-t", Config.IMAGE_NAME, "./target_service"], stdout=subprocess.DEVNULL)
         subprocess.run(["docker", "rm", "-f", Config.CONTAINER_NAME], stderr=subprocess.DEVNULL)
         subprocess.run([
@@ -30,13 +30,13 @@ class TestSentinelPlatform(unittest.TestCase):
         url = f"http://localhost:{Config.HOST_PORT}/auth/login"
         
         # 1. Trigger Crash (Missing 'username')
-        print(f"\n🧪 TEST: Triggering Crash on {url}...")
+        print(f"\nTEST: Triggering Crash on {url}...")
         try:
             requests.post(url, json={"password": "123"}, timeout=1)
         except: pass # Expected crash
         
         # 2. Run Agent
-        print("🤖 ACTIVATING AGENT...")
+        print("ACTIVATING AGENT...")
         initial_state = {
             "container_name": Config.CONTAINER_NAME,
             "target_url": url,
@@ -49,14 +49,14 @@ class TestSentinelPlatform(unittest.TestCase):
         self.assertEqual(final_state['status'], "FIXED", "Agent failed to fix the service")
         
         # 4. Verification Request (Should be handled gracefully now)
-        print("✅ VERIFYING FIX...")
+        print("Verifying Fix...")
         response = requests.post(url, json={"password": "123"})
         self.assertIn(response.status_code, [400, 401], "Service should handle error gracefully, not crash (500)")
 
     @classmethod
     def tearDownClass(cls):
         """Cleanup after tests."""
-        print("\n🧹 CLEANUP: Removing container...")
+        print("\nRemoving container...")
         subprocess.run(["docker", "rm", "-f", Config.CONTAINER_NAME], stderr=subprocess.DEVNULL)
 
 if __name__ == "__main__":

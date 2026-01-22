@@ -3,7 +3,7 @@ import time
 from config import Config
 
 def trigger_crash():
-    print("💥 CHAOS MONKEY: attacking /billing/invoice endpoint...")
+    print("CHAOS: attacking /billing/invoice endpoint...")
     url = f"http://localhost:5000/billing/invoice"
     
     # Payload: 'tax' is a string ("0.2"), which causes TypeError in Python math

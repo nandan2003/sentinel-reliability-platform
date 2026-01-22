@@ -9,7 +9,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 from src.core.agent_workflow import sre_agent
 
 def setup_environment():
-    print("⚙️  Deploying Enterprise Target Service...")
+    print("Deploying Enterprise Target Service...")
     subprocess.run(["docker", "build", "-t", Config.IMAGE_NAME, "./target_service"], stdout=subprocess.DEVNULL)
     subprocess.run(["docker", "rm", "-f", Config.CONTAINER_NAME], stderr=subprocess.DEVNULL)
     subprocess.run([
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     setup_environment()
     trigger_crash()
     
-    print("\n🤖 SENTINEL PLATFORM ACTIVATING...")
+    print("\nSENTINEL PLATFORM ACTIVATING...")
     initial_state = {
         "container_name": Config.CONTAINER_NAME,
         "target_url": f"http://localhost:{Config.HOST_PORT}/billing/invoice",
@@ -36,7 +36,7 @@ if __name__ == "__main__":
     
     print("\n" + "="*40)
     if result['status'] == "FIXED":
-        print("🏆 MISSION COMPLETE: SYSTEM RESTORED")
+        print("COMPLETE: SYSTEM RESTORED")
     else:
-        print("❌ MISSION FAILED: REQUIRES HUMAN INTERVENTION")
+        print("❌ FAILED: REQUIRES HUMAN INTERVENTION")
     print("="*40)

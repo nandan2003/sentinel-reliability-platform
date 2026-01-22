@@ -21,5 +21,4 @@ def log_event(event_type: str, details: dict):
         "DEPLOYMENT_SUCCESS": "🚀",
         "SYSTEM_HEALTHY": "✅"
     }
-    icon = icon_map.get(event_type.upper(), "ℹ️")
-    print(f"{icon} [{event_type.upper()}] {json.dumps(details)}")
+    print(f"[{event_type.upper()}] {json.dumps(details)}")
