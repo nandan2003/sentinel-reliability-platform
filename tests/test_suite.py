@@ -10,21 +10,15 @@ from config import Config
 from src.core.agent_workflow import sre_agent
 
 def reset_docker():
-    print("🧹 NUKING DOCKER...")
-    subprocess.run("docker rm -f $(docker ps -aq)", shell=True, stderr=subprocess.DEVNULL)
-
-def deploy():
-    print("⚙️  DEPLOYING TARGET SERVICE...")
-    subprocess.run(["docker", "build", "-t", Config.IMAGE_NAME, "./target_service"], stdout=subprocess.DEVNULL)
-    subprocess.run([
-        "docker", "run", "-d", "--name", Config.CONTAINER_NAME,
-        "-p", f"{Config.HOST_PORT}:{Config.CONTAINER_PORT}", Config.IMAGE_NAME
-    ], stdout=subprocess.DEVNULL)
-    time.sleep(4) # Wait for boot
+    print("🧹 NUKING TARGET SERVICE...")
+    # Only restart the target, don't kill the agent
+    subprocess.run("docker restart sentinel-target-service", shell=True, stdout=subprocess.DEVNULL)
+    time.sleep(5) # Give it time to boot
 
 def run_test(name, endpoint, payload, expected_status):
     print(f"\n⚔️  TEST CASE: {name}")
-    url = f"http://localhost:{Config.HOST_PORT}{endpoint}"
+    # INTERNAL DOCKER URL - NO LOCALHOST
+    url = f"http://sentinel-target-service:5000{endpoint}"
     
     # 1. Trigger Crash
     print(f"   💥 Attacking {url}...")
@@ -36,7 +30,7 @@ def run_test(name, endpoint, payload, expected_status):
     # 2. Run Agent
     print(f"   🤖 Agent Activating...")
     state = {
-        "container_name": Config.CONTAINER_NAME,
+        "container_name": "sentinel-target-service",
         "target_url": url,
         "retry_count": 0,
         "error_logs": "", "diagnosis": "", "status": "UNKNOWN"
@@ -52,13 +46,9 @@ def run_test(name, endpoint, payload, expected_status):
         return False
 
 if __name__ == "__main__":
-    Config.validate()
     reset_docker()
-    deploy()
 
-    # TEST 1: INVENTORY BUG (Logic Error - Missing ID)
-    # The consolidated app throws ValueError if item_id is missing
-    # We send an empty query to trigger it
+    # TEST 1: INVENTORY BUG
     pass1 = run_test(
         "Inventory Logic Crash", 
         "/inventory/check?item=", 
@@ -66,7 +56,7 @@ if __name__ == "__main__":
         400
     )
 
-    # TEST 2: BILLING BUG (Type Error - String Math)
+    # TEST 2: BILLING BUG
     pass2 = run_test(
         "Billing Type Crash", 
         "/billing/invoice", 
@@ -77,7 +67,6 @@ if __name__ == "__main__":
     print("\n" + "="*30)
     if pass1 and pass2:
         print("🏆 GRANDMASTER VERDICT: 100% ROBUST")
-        print("The Agent fixed logic errors AND type errors in one session.")
     else:
         print("⚠️  VERDICT: PARTIALLY ROBUST")
     print("="*30)
