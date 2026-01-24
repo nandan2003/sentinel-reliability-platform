@@ -58,3 +58,15 @@ This command will:
 3.  Activate the Sentinel agent to autonomously diagnose, patch, and restore the service.
 
 You will see the agent's real-time logs as it works through the healing process.
+
+## Upgrades: Sentinel V2
+
+While V1 demonstrates the power of autonomous hot-patching ("The Paramedic"), V2 is currently being designed to align with enterprise GitOps workflows ("The Engineer"). The goal is to move from reactive fixes to proactive, verified deployments.
+
+### Upcoming Architecture Shifts:
+* **From Hot-Patching to GitOps:** Instead of injecting code directly into running containers, the agent will reproduce the bug locally, push a fix to a new branch, and **open a Pull Request (PR)** on GitHub for human review.
+* **Multi-Agent Swarm:** Splitting the single LangGraph loop into specialized roles:
+    * `Triage`: Classifies severity (System Down vs. Minor Bug).
+    * `Sherlock`: Read-only diagnosis using GraphRAG for dependency mapping.
+    * `Warden`: A safety-critical agent that performs static analysis on generated code to prevent side effects before execution.
+* **Sandboxed Verification:** Implementing **Docker-in-Docker** environments to reproduce bugs and verify fixes in complete isolation before they ever touch the production network.
